@@ -1,5 +1,7 @@
 # RTSP → HLS: буферизация и стена превью
 
+[![CI](https://github.com/afanagr/element_camera/actions/workflows/ci.yml/badge.svg)](https://github.com/afanagr/element_camera/actions/workflows/ci.yml)
+
 Внутренний сервис для мониторинга IP-камер: принимает RTSP через ffmpeg,
 буферизирует в HLS (m3u8 + TS в tmpfs), раздаёт JPEG-превью раз в минуту,
 показывает «стену» с сеткой превью и открывает поток в popup по клику.
