@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Камеры</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="wall-page">
+<main id="wall" class="wall {{ layout }}" data-preview-interval="{{ preview_interval }}">
+  {% if empty %}
+  <div class="empty-wall">
+    <p>Камеры не добавлены</p>
+    <a class="btn" href="/admin">Открыть админку</a>
+  </div>
+  {% else %}
+  {% for camera in cameras %}
+  <article class="tile" data-camera-id="{{ camera.id }}" data-name="{{ camera.name }}" data-status="{{ camera.status }}">
+    <button class="tile-btn" type="button" aria-label="Открыть {{ camera.name }}">
+      <img class="tile-img" alt="{{ camera.name }}" data-src="/api/cameras/{{ camera.id }}/preview.jpg">
+      <span class="tile-offline" data-offline hidden>Камера недоступна</span>
+      <span class="tile-badge" data-badge>{{ "online" if camera.status == "online" else "offline" }}</span>
+    </button>
+    <div class="tile-caption">
+      <span class="tile-name">{{ camera.name }}</span>
+      <span class="tile-time" data-time>{{ camera.preview_updated_at or "—" }}</span>
+    </div>
+  </article>
+  {% endfor %}
+  {% endif %}
+</main>
+
+<div id="modal" class="modal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <header class="modal-head">
+      <h2 id="modal-title">Камера</h2>
+      <div class="modal-actions">
+        <button type="button" id="modal-fullscreen" class="icon-btn" title="На весь экран">⛶</button>
+        <button type="button" id="modal-close" class="icon-btn" title="Закрыть (Esc)">×</button>
+      </div>
+    </header>
+    <div class="modal-body">
+      <video id="player" controls muted playsinline autoplay></video>
+      <p id="player-status" class="player-status">Загрузка потока…</p>
+    </div>
+  </div>
+</div>
+
+<script src="/static/hls.light.min.js"></script>
+<script src="/static/wall.js"></script>
+</body>
+</html>

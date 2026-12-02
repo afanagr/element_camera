@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Админка — камеры</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="admin-page">
+<header class="admin-head">
+  <h1>Админка камер</h1>
+  <div class="admin-head-actions">
+    <a class="btn" href="/">К стене</a>
+  </div>
+</header>
+
+<main class="admin-main">
+  <form id="add-form" class="add-form" autocomplete="off">
+    <label class="field">
+      <span>Название</span>
+      <input type="text" name="name" required maxlength="120" placeholder="Склад — ворота">
+    </label>
+    <label class="field grow">
+      <span>RTSP URL</span>
+      <input type="text" name="rtsp_url" required placeholder="rtsp://user:pass@192.168.1.64:554/Streaming/Channels/101">
+    </label>
+    <button type="submit" class="btn primary">Добавить</button>
+  </form>
+  <p id="form-message" class="form-message" hidden></p>
+
+  <table class="cameras-table">
+    <thead>
+      <tr>
+        <th>Название</th>
+        <th>Статус</th>
+        <th>Кодек</th>
+        <th>Рестартов</th>
+        <th>RTSP</th>
+        <th>HLS (m3u8)</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody id="cameras-body">
+      <tr><td colspan="7" class="muted">Загрузка…</td></tr>
+    </tbody>
+  </table>
+
+  <p class="hint muted">
+    Окно HLS: {{ hls_list_size }} × {{ hls_time }} с.
+    Превью обновляется раз в {{ preview_interval }} с.
+  </p>
+</main>
+
+<div id="logs-modal" class="modal" hidden>
+  <div class="modal-box logs-box" role="dialog" aria-modal="true" aria-labelledby="logs-title">
+    <header class="modal-head">
+      <h2 id="logs-title">Логи</h2>
+      <div class="modal-actions">
+        <button type="button" id="logs-close" class="icon-btn" title="Закрыть (Esc)">×</button>
+      </div>
+    </header>
+    <div class="logs-grid">
+      <section class="logs-col">
+        <h3>HLS</h3>
+        <pre id="logs-hls"></pre>
+      </section>
+      <section class="logs-col">
+        <h3>preview</h3>
+        <pre id="logs-preview"></pre>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script src="/static/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT:-8080}:8000"
+    environment:
+      # обязательный: без него контейнер не стартует
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:?задайте ADMIN_PASSWORD в .env}"
+      PREVIEW_INTERVAL: "${PREVIEW_INTERVAL:-60}"
+      PREVIEW_MAX_AGE: "${PREVIEW_MAX_AGE:-120}"
+      PREVIEW_WIDTH: "${PREVIEW_WIDTH:-640}"
+      PREVIEW_QUALITY: "${PREVIEW_QUALITY:-3}"
+      HLS_TIME: "${HLS_TIME:-30}"
+      HLS_LIST_SIZE: "${HLS_LIST_SIZE:-6}"
+      # сколько камер одновременно могут транскодироваться (H.265 -> H.264)
+      TRANSCODE_MAX: "${TRANSCODE_MAX:-4}"
+      LOG_LINES: "${LOG_LINES:-200}"
+      TZ: "${TZ:-Europe/Moscow}"
+    volumes:
+      # SQLite с камерами; каталог создастся автоматически (контейнер работает от root)
+      - ./data:/app/data
+    tmpfs:
+      # HLS-сегменты и превью живут только в памяти.
+      # 15 камер × 6 сегментов × 30 с × ~0.25 МБ ≈ 675 МБ — берём 1g с запасом.
+      - /var/hls:size=1g,mode=1777
+    extra_hosts:
+      # чтобы из контейнера был доступен тестовый источник на хосте
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
